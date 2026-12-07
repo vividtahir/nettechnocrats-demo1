@@ -268,14 +268,14 @@
           <div class="footer-top">
             <h2 class="footer-statement">BETTER DIGITAL GROWTH STARTS WITH A CLEARER DIRECTION.</h2>
             <div class="sticker-cluster" aria-label="Core service areas">
-              <a href="ai-seo-agency.html" class="sticker-badge sticker-badge--circle sticker-badge--green">AI SEO</a>
-              <a href="generative-engine-optimization-geo-services.html" class="sticker-badge sticker-badge--pill sticker-badge--pink">GEO & AEO</a>
-              <a href="ppc-services.html" class="sticker-badge sticker-badge--circle sticker-badge--yellow">PPC Ads</a>
-              <a href="digital-marketing.html" class="sticker-badge sticker-badge--star sticker-badge--lavender">Growth Strategy</a>
-              <a href="web-development-company.html" class="sticker-badge sticker-badge--pill sticker-badge--cyan">Web Apps</a>
-              <a href="mobile-app-development.html" class="sticker-badge sticker-badge--circle sticker-badge--orange">iOS & Android</a>
-              <a href="seo-services.html" class="sticker-badge sticker-badge--pill sticker-badge--green">Organic SEO</a>
-              <a href="smo-services.html" class="sticker-badge sticker-badge--circle sticker-badge--cyan">Social Media</a>
+              <div class="sticker-slot"><a href="ai-seo-agency.html" class="sticker-badge sticker-badge--circle sticker-badge--green">AI SEO</a></div>
+              <div class="sticker-slot"><a href="generative-engine-optimization-geo-services.html" class="sticker-badge sticker-badge--pill sticker-badge--pink">GEO & AEO</a></div>
+              <div class="sticker-slot"><a href="ppc-services.html" class="sticker-badge sticker-badge--circle sticker-badge--yellow">PPC Ads</a></div>
+              <div class="sticker-slot"><a href="digital-marketing.html" class="sticker-badge sticker-badge--star sticker-badge--lavender">Growth Strategy</a></div>
+              <div class="sticker-slot"><a href="web-development-company.html" class="sticker-badge sticker-badge--pill sticker-badge--cyan">Web Apps</a></div>
+              <div class="sticker-slot"><a href="mobile-app-development.html" class="sticker-badge sticker-badge--circle sticker-badge--orange">iOS & Android</a></div>
+              <div class="sticker-slot"><a href="seo-services.html" class="sticker-badge sticker-badge--pill sticker-badge--green">Organic SEO</a></div>
+              <div class="sticker-slot"><a href="smo-services.html" class="sticker-badge sticker-badge--circle sticker-badge--cyan">Social Media</a></div>
             </div>
           </div>
 

@@ -471,6 +471,7 @@ h1, h2, h3, h4, h5, p, figure, blockquote {
   padding-top: clamp(4rem, 7vw, 6.25rem);
   padding-bottom: 2.25rem;
   border-top: 1px solid rgba(20, 35, 48, 0.08);
+  overflow-x: clip;
 }
 
 .footer-top {
@@ -502,6 +503,12 @@ h1, h2, h3, h4, h5, p, figure, blockquote {
   gap: 0.45rem 0.5rem;
 }
 
+.sticker-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .sticker-badge {
   display: inline-flex;
   align-items: center;
@@ -515,6 +522,11 @@ h1, h2, h3, h4, h5, p, figure, blockquote {
   user-select: none;
   cursor: pointer;
   transition: transform 240ms var(--ease-snap);
+}
+
+.sticker-cluster.is-physics .sticker-badge {
+  transition: box-shadow 200ms ease, filter 200ms ease;
+  will-change: transform;
 }
 
 .sticker-badge--pill {
@@ -548,8 +560,12 @@ h1, h2, h3, h4, h5, p, figure, blockquote {
 .sticker-badge--pink     { background: #F5A3CF; transform: rotate(-9deg); }
 .sticker-badge--orange   { background: #FFB46B; transform: rotate(4deg); }
 
-.sticker-badge:hover {
+.sticker-cluster:not(.is-physics) .sticker-badge:hover {
   transform: scale(1.08) rotate(0deg);
+}
+
+.sticker-cluster.is-physics .sticker-badge:hover {
+  box-shadow: 0 12px 26px rgba(20, 35, 48, 0.14);
 }
 
 .footer-grid {

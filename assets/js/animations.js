@@ -859,9 +859,9 @@
             0
           )
           .fromTo(
-            ".sticker-badge",
-            { y: 42, scale: 0.72, rotation: (i) => (i % 2 === 0 ? -24 : 24) },
-            { y: 0, scale: 1, rotation: (i) => [-7, 5, -4, 8, -9, 4, -6, 6][i] || 0, stagger: 0.05, duration: 0.65, ease: "none" },
+            ".sticker-slot",
+            { y: 42, scale: 0.72, rotation: (i) => (i % 2 === 0 ? -18 : 18) },
+            { y: 0, scale: 1, rotation: 0, stagger: 0.05, duration: 0.65, ease: "none" },
             0.05
           )
           .fromTo(
@@ -870,6 +870,196 @@
             { y: 0, opacity: 1, stagger: 0.06, duration: 0.5, ease: "none" },
             0.15
           );
+      }
+
+      // =======================================================================
+      // INTERACTIVE FOOTER PILLS — ANTI-GRAVITY CURSOR REPULSION PHYSICS
+      // =======================================================================
+      const stickerCluster = document.querySelector(".sticker-cluster");
+      if (stickerCluster && !isTouch) {
+        const badges = Array.from(stickerCluster.querySelectorAll(".sticker-badge"));
+        if (badges.length) {
+          stickerCluster.classList.add("is-physics");
+          const getBaseRot = (el) => {
+            if (el.classList.contains("sticker-badge--green")) return -7;
+            if (el.classList.contains("sticker-badge--pink")) return -9;
+            if (el.classList.contains("sticker-badge--yellow")) return 8;
+            if (el.classList.contains("sticker-badge--lavender")) return -4;
+            if (el.classList.contains("sticker-badge--cyan")) return 5;
+            if (el.classList.contains("sticker-badge--orange")) return 4;
+            return 0;
+          };
+
+          const bodies = badges.map((badge) => {
+            const slot = badge.closest(".sticker-slot") || badge;
+            const baseRot = getBaseRot(badge);
+            return {
+              badge,
+              slot,
+              baseRot,
+              rot: baseRot,
+              vRot: 0,
+              x: 0,
+              y: 0,
+              vx: 0,
+              vy: 0,
+              hx: 0,
+              hy: 0,
+              r: 44
+            };
+          });
+
+          let mouseX = -9999;
+          let mouseY = -9999;
+          let pointerInside = false;
+          let simActive = false;
+
+          const RADIUS = 180;
+          const ACCEL = 5.4;
+          const SPRING_K = 0.045;
+          const DAMPING = 0.87;
+          const MAX_TRAVEL = 140;
+
+          const syncAnchors = () => {
+            for (let i = 0; i < bodies.length; i++) {
+              const rect = bodies[i].slot.getBoundingClientRect();
+              bodies[i].hx = rect.left + rect.width * 0.5;
+              bodies[i].hy = rect.top + rect.height * 0.5;
+              bodies[i].r = Math.max(rect.width, rect.height) * 0.52;
+            }
+          };
+
+          const onMove = (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            const cRect = stickerCluster.getBoundingClientRect();
+            const pad = RADIUS + 40;
+            pointerInside =
+              mouseX >= cRect.left - pad &&
+              mouseX <= cRect.right + pad &&
+              mouseY >= cRect.top - pad &&
+              mouseY <= cRect.bottom + pad;
+            if (pointerInside) simActive = true;
+          };
+
+          const onLeave = () => {
+            pointerInside = false;
+            mouseX = -9999;
+            mouseY = -9999;
+          };
+
+          const tickPhysics = (_time, deltaMs) => {
+            if (!simActive) return;
+            const dt = Math.min(2.0, Math.max(0.5, (deltaMs || 16.67) / 16.67));
+            syncAnchors();
+
+            // Cursor anti-gravity repulsion force (pushes freely in opposite direction)
+            for (let i = 0; i < bodies.length; i++) {
+              const b = bodies[i];
+              if (pointerInside) {
+                const px = b.hx + b.x * 0.45;
+                const py = b.hy + b.y * 0.45;
+                const dx = px - mouseX;
+                const dy = py - mouseY;
+                const dist = Math.hypot(dx, dy);
+                if (dist < RADIUS) {
+                  const nx = dist > 0.5 ? dx / dist : Math.cos(i * 1.15);
+                  const ny = dist > 0.5 ? dy / dist : Math.sin(i * 1.15);
+                  const falloff = Math.pow(1 - dist / RADIUS, 1.4);
+                  const push = falloff * ACCEL * dt;
+                  b.vx += nx * push;
+                  b.vy += ny * push;
+                  b.vRot += nx * falloff * 1.45 * dt;
+                }
+              }
+            }
+
+            // Subtle sibling pill bump so clusters scatter playfully without tangling
+            for (let i = 0; i < bodies.length; i++) {
+              for (let j = i + 1; j < bodies.length; j++) {
+                const a = bodies[i];
+                const b = bodies[j];
+                const dx = (b.hx + b.x) - (a.hx + a.x);
+                const dy = (b.hy + b.y) - (a.hy + a.y);
+                const minDist = (a.r + b.r) * 0.88;
+                const d = Math.hypot(dx, dy);
+                if (d > 0.5 && d < minDist) {
+                  const overlap = (minDist - d) * 0.12 * dt;
+                  const nx = dx / d;
+                  const ny = dy / d;
+                  a.vx -= nx * overlap;
+                  a.vy -= ny * overlap;
+                  b.vx += nx * overlap;
+                  b.vy += ny * overlap;
+                }
+              }
+            }
+
+            const dampPow = Math.pow(DAMPING, dt);
+            let maxMotion = 0;
+
+            for (let i = 0; i < bodies.length; i++) {
+              const b = bodies[i];
+              b.vx = (b.vx - b.x * SPRING_K * dt) * dampPow;
+              b.vy = (b.vy - b.y * SPRING_K * dt) * dampPow;
+              b.vRot = (b.vRot + (b.baseRot - b.rot) * 0.055 * dt) * dampPow;
+
+              b.x += b.vx * dt;
+              b.y += b.vy * dt;
+              b.rot += b.vRot * dt;
+
+              const mag = Math.hypot(b.x, b.y);
+              if (mag > MAX_TRAVEL) {
+                const ratio = MAX_TRAVEL / mag;
+                b.x *= ratio;
+                b.y *= ratio;
+              }
+
+              const scaleLift = 1 + Math.min(0.08, Math.hypot(b.vx, b.vy) * 0.008);
+              gsap.set(b.badge, {
+                x: b.x,
+                y: b.y,
+                rotation: b.rot,
+                scale: scaleLift
+              });
+
+              maxMotion = Math.max(
+                maxMotion,
+                Math.abs(b.x),
+                Math.abs(b.y),
+                Math.abs(b.vx),
+                Math.abs(b.vy)
+              );
+            }
+
+            // Sleep physics loop once every pill settles smoothly back at rest
+            if (!pointerInside && maxMotion < 0.04) {
+              for (let i = 0; i < bodies.length; i++) {
+                const b = bodies[i];
+                b.x = 0;
+                b.y = 0;
+                b.vx = 0;
+                b.vy = 0;
+                b.rot = b.baseRot;
+                b.vRot = 0;
+                gsap.set(b.badge, { x: 0, y: 0, rotation: b.baseRot, scale: 1 });
+              }
+              simActive = false;
+            }
+          };
+
+          window.addEventListener("pointermove", onMove, { passive: true });
+          document.addEventListener("pointerleave", onLeave);
+          gsap.ticker.add(tickPhysics);
+
+          cleanups.push(() => {
+            window.removeEventListener("pointermove", onMove);
+            document.removeEventListener("pointerleave", onLeave);
+            gsap.ticker.remove(tickPhysics);
+            stickerCluster.classList.remove("is-physics");
+            gsap.set(badges, { clearProps: "transform" });
+          });
+        }
       }
 
       // =======================================================================
